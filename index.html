@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ปฏิทินกิจกรรม | วิทยาลัยเทคนิคนางรอง</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="brand">
+        <div class="college-logo" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="22" fill="#FFFFFF" stroke="#D4AF37" stroke-width="2.5"/>
+            <path d="M24 10L34 16V26C34 32 24 38 24 38C24 38 14 32 14 26V16L24 10Z" fill="#990000"/>
+            <text x="24" y="27" text-anchor="middle" fill="#FFFFFF" font-family="Prompt, sans-serif" font-weight="700" font-size="11">วน.นร</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ปฏิทินกิจกรรม วิทยาลัยเทคนิคนางรอง</h1>
+          <p>Nang Rong Technical College • สังกัดสำนักงานคณะกรรมการการอาชีวศึกษา</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="header-actions">
+        <div class="mode-toggle" role="group" aria-label="เลือกโหมดผู้ใช้งาน">
+          <button type="button" id="btnPublicMode" class="mode-btn active">👤 มุมมองทั่วไป</button>
+          <button type="button" id="btnAdminMode" class="mode-btn">🛠️ โหมดครู / ผู้ดูแลระบบ</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-layout">
+    
+    <!-- Admin Toolbar -->
+    <section id="adminBar" class="admin-bar hidden">
+      <div class="admin-info">
+        <span class="badge-admin">โหมดผู้ดูแลระบบ</span>
+        <span>คุณสามารถเพิ่ม แก้ไข หรือลบกิจกรรมในปฏิทินได้ (บันทึกอัตโนมัติในเบราว์เซอร์)</span>
+      </div>
+      <div class="admin-buttons">
+        <button type="button" id="btnOpenAddModal" class="btn btn-primary">+ เพิ่มกิจกรรมใหม่</button>
+        <button type="button" id="btnResetData" class="btn btn-outline-danger">รีเซ็ตข้อมูลเริ่มต้น</button>
+      </div>
+    </section>
+
+    <!-- Control & Filter Bar -->
+    <section class="control-panel">
+      <div class="nav-row">
+        <div class="month-nav">
+          <button type="button" id="btnPrevMonth" class="btn btn-icon">◀ เดือนก่อน</button>
+          <h2 id="currentMonthYear" class="month-title">พฤศจิกายน 2569</h2>
+          <button type="button" id="btnNextMonth" class="btn btn-icon">เดือนถัดไป ▶</button>
+          <button type="button" id="btnToday" class="btn btn-today">วันนี้</button>
+        </div>
+
+        <div class="view-toggle">
+          <button type="button" id="btnGridView" class="view-btn active">📅 ตารางเดือน</button>
+          <button type="button" id="btnListView" class="view-btn">📋 รายการกิจกรรม</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อกิจกรรม, สถานที่, หน่วยงาน...">
+        </div>
+
+        <div class="filter-group">
+          <select id="filterAudience">
+            <option value="all">กลุ่มเป้าหมาย: ทั้งหมด</option>
+            <option value="students">นักศึกษา (ปวช. - ปวส.)</option>
+            <option value="staff">ครูและบุคลากร</option>
+          </select>
+
+          <select id="filterCategory">
+            <option value="all">ประเภทกิจกรรม: ทั้งหมด</option>
+            <option value="academic">วิชาการ / สอบ / แข่งขันทักษะ</option>
+            <option value="activity">กิจกรรมวิทยาลัย / ชมรม</option>
+            <option value="meeting">ประชุม / อบรม</option>
+            <option value="holiday">วันหยุดราชการ / ปิดภาคเรียน</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-title">สัญลักษณ์สี:</span>
+        <span class="legend-item"><i class="dot cat-academic"></i>วิชาการ</span>
+        <span class="legend-item"><i class="dot cat-activity"></i>กิจกรรมวิทยาลัย</span>
+        <span class="legend-item"><i class="dot cat-meeting"></i>ประชุม/อบรม</span>
+        <span class="legend-item"><i class="dot cat-holiday"></i>วันหยุด</span>
+      </div>
+    </section>
+      <!-- ช่องตารางวันที่ทั้งหมดจะถูกสร้างและเรนเดอร์วันที่ระบุจริงโดยอัตโนมัติผ่าน app.js -->
+      <div id="calendarDays" class="calendar-days"></div>
+    </section>
+
+    <!-- List View Container -->
+    <section id="calendarListSection" class="list-wrapper hidden">
+      <div id="eventListContainer" class="event-list"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Detail -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="detailBadge" class="event-badge cat-academic">วิชาการ</span>
+        <button type="button" class="close-modal" data-close="detailModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3 id="detailTitle" class="detail-title">ชื่อกิจกรรม</h3>
+        <ul class="detail-meta">
+          <li><strong>📅 วันที่:</strong> <span id="detailDate">-</span></li>
+          <li><strong>⏰ เวลา:</strong> <span id="detailTime">-</span></li>
+          <li><strong>📍 สถานที่:</strong> <span id="detailLocation">-</span></li>
+          <li><strong>👥 กลุ่มเป้าหมาย:</strong> <span id="detailAudience">-</span></li>
+          <li><strong>🏢 หน่วยงานรับผิดชอบ:</strong> <span id="detailOrganizer">-</span></li>
+        </ul>
+        <div class="detail-desc-box">
+          <strong>รายละเอียดเพิ่มเติม:</strong>
+          <p id="detailDescription">-</p>
+        </div>
+      </div>
+      <div class="modal-footer" id="detailAdminActions"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Form -->
+  <div id="formModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="formModalTitle">เพิ่มกิจกรรมใหม่</h3>
+        <button type="button" class="close-modal" data-close="formModal">&times;</button>
+      </div>
+      <form id="eventForm" class="modal-body">
+        <input type="hidden" id="eventId">
+        
+        <div class="form-group">
+          <label for="eventTitle">ชื่อกิจกรรม <span class="req">*</span></label>
+          <input type="text" id="eventTitle" required placeholder="เช่น การแข่งขันทักษะวิชาชีพระดับสถานศึกษา">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventDate">วันที่จัดกิจกรรม <span class="req">*</span></label>
+            <input type="date" id="eventDate" required>
+          </div>
+          <div class="form-group">
+            <label for="eventTime">ช่วงเวลา <span class="req">*</span></label>
+            <input type="text" id="eventTime" required placeholder="เช่น 08:30 - 16:30 น.">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventCategory">ประเภทกิจกรรม <span class="req">*</span></label>
+            <select id="eventCategory" required>
+              <option value="academic">วิชาการ / สอบ / แข่งขันทักษะ</option>
+              <option value="activity">กิจกรรมวิทยาลัย / ชมรม</option>
+              <option value="meeting">ประชุม / อบรม</option>
+              <option value="holiday">วันหยุดราชการ / ปิดภาคเรียน</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="eventAudience">กลุ่มเป้าหมาย <span class="req">*</span></label>
+            <select id="eventAudience" required>
+              <option value="all">ทุกกลุ่ม (ครูและนักศึกษา)</option>
+              <option value="students">นักศึกษา (ปวช. - ปวส.)</option>
+              <option value="staff">ครูและบุคลากร</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventLocation">สถานที่ <span class="req">*</span></label>
+            <input type="text" id="eventLocation" required placeholder="เช่น หอประชุมเฉลิมพระเกียรติ">
+          </div>
+          <div class="form-group">
+            <label for="eventOrganizer">หน่วยงานรับผิดชอบ <span class="req">*</span></label>
+            <input type="text" id="eventOrganizer" required placeholder="เช่น งานกิจกรรมนักเรียนนักศึกษา">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="eventDescription">รายละเอียดเพิ่มเติม</label>
+          <textarea id="eventDescription" rows="3" placeholder="ระบุการแต่งกาย สิ่งที่ต้องเตรียม หรือหมายเหตุเพิ่มเติม..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="formModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูลกิจกรรม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ปฏิทินเดือนพฤศจิกายน 2569 | วิทยาลัยเทคนิคนางรอง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #990000;
+      --primary-dark: #660000;
+      --primary-light: #fdf2f2;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: var(--text-main);
+      padding: 20px;
+    }
+    .calendar-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .calendar-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      color: #ffffff;
+      padding: 20px;
+      text-align: center;
+      font-family: 'Prompt', sans-serif;
+    }
+    .calendar-header h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background-color: var(--primary-color);
+      color: #ffffff;
+      font-family: 'Prompt', sans-serif;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 10px 0;
+    }
+    .weekday.sun { background-color: #660000; }
+    .weekday.sat { background-color: #800000; }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+    .calendar-day {
+      min-height: 100px;
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px;
+      background-color: #ffffff;
+      position: relative;
+    }
+    .calendar-day:nth-child(7n) { border-right: none; }
+    .calendar-day.empty {
+      background-color: #f8fafc;
+    }
+    .day-num {
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: var(--text-main);
+    }
+    .calendar-day.sun .day-num { color: #dc2626; }
+    .calendar-day.today .day-num {
+      background-color: var(--primary-color);
+      color: #ffffff;
+    }
+    .event-tag {
+      font-size: 0.75rem;
+      background-color: var(--primary-light);
+      color: var(--primary-color);
+      padding: 3px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+      border-left: 3px solid var(--primary-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calendar-container">
+    <div class="calendar-header">
+      <h2>เดือนพฤศจิกายน 2569</h2>
+    </div>
+
+    <div class="calendar-weekdays">
+      <div class="weekday sun">วันอาทิตย์</div>
+      <div class="weekday">วันจันทร์</div>
+      <div class="weekday">วันอังคาร</div>
+      <div class="weekday">วันพุธ</div>
+      <div class="weekday">วันพฤหัสบดี</div>
+      <div class="weekday">วันศุกร์</div>
+      <div class="weekday sat">วันเสาร์</div>
+    </div>
+
+    <div class="calendar-grid">
+      <!-- สัปดาห์ที่ 1 (เริ่มวันอาทิตย์ที่ 1 พ.ย. 2569) -->
+      <div class="calendar-day sun"><span class="day-num">01</span><div class="event-tag">วันวันหยุด</div></div>
+      <div class="calendar-day"><span class="day-num">02</span></div>
+      <div class="calendar-day"><span class="day-num">03</span><div class="event-tag">ปฐมนิเทศทวิภาคี</div></div>
+      <div class="calendar-day"><span class="day-num">04</span></div>
+      <div class="calendar-day"><span class="day-num">05</span><div class="event-tag">ประชุมผู้บริหาร</div></div>
+      <div class="calendar-day"><span class="day-num">06</span></div>
+      <div class="calendar-day sat"><span class="day-num">07</span></div>
+
+      <!-- สัปดาห์ที่ 2 -->
+      <div class="calendar-day sun"><span class="day-num">08</span></div>
+      <div class="calendar-day"><span class="day-num">09</span></div>
+      <div class="calendar-day"><span class="day-num">10</span><div class="event-tag">แข่งขันทักษะวิชาชีพ</div></div>
+      <div class="calendar-day"><span class="day-num">11</span></div>
+      <div class="calendar-day"><span class="day-num">12</span></div>
+      <div class="calendar-day"><span class="day-num">13</span></div>
+      <div class="calendar-day sat"><span class="day-num">14</span><div class="event-tag">Big Cleaning Day</div></div>
+
+      <!-- สัปดาห์ที่ 3 -->
+      <div class="calendar-day sun"><span class="day-num">15</span></div>
+      <div class="calendar-day"><span class="day-num">16</span></div>
+      <div class="calendar-day"><span class="day-num">17</span></div>
+      <div class="calendar-day"><span class="day-num">18</span><div class="event-tag">อบรม AI ครู</div></div>
+      <div class="calendar-day"><span class="day-num">19</span></div>
+      <div class="calendar-day"><span class="day-num">20</span></div>
+      <div class="calendar-day sat"><span class="day-num">21</span><div class="event-tag">วันหยุดชดเชย</div></div>
+
+      <!-- สัปดาห์ที่ 4 -->
+      <div class="calendar-day sun"><span class="day-num">22</span></div>
+      <div class="calendar-day"><span class="day-num">23</span></div>
+      <div class="calendar-day"><span class="day-num">24</span></div>
+      <div class="calendar-day"><span class="day-num">25</span><div class="event-tag">ตรวจสุขภาพ นศ.</div></div>
+      <div class="calendar-day"><span class="day-num">26</span></div>
+      <div class="calendar-day"><span class="day-num">27</span></div>
+      <div class="calendar-day sat"><span class="day-num">28</span><div class="event-tag">ส่งคะแนนกลางภาค</div></div>
+
+      <!-- สัปดาห์ที่ 5 -->
+      <div class="calendar-day sun"><span class="day-num">29</span></div>
+      <div class="calendar-day"><span class="day-num">30</span></div>
+      <div class="calendar-day empty"></div>
+      <div class="calendar-day empty"></div>
+      <div class="calendar-day empty"></div>
+      <div class="calendar-day empty"></div>
+      <div class="calendar-day empty"></div>
+    </div>
+  </div>
+ <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container">
+      <p>© 2026 ระบบปฏิทินกิจกรรม วิทยาลัยเทคนิคนางรอง (Nang Rong Technical College)</p>
+      <p class="footer-sub">พัฒนาเพื่อสนับสนุนการสื่อสารข้อมูลสารสนเทศสำหรับครู บุคลากร และนักศึกษา</p>
+    </div>
+  </footer>
+</body>
+</html>
+```[cite: 1]
